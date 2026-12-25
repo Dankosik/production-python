@@ -1,0 +1,3 @@
+interface:
+  display_name: "Python Performance"
+  short_description: "Measured Python profiling, py-spy, Tachyon, memray, pyperf"

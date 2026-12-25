@@ -1,0 +1,5 @@
+interface:
+  display_name: "Python Deliver"
+  short_description: "Multi-branch isolated-clone delivery for high-stakes Python"
+policy:
+  allow_implicit_invocation: false

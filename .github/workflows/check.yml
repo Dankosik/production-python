@@ -1,0 +1,46 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/check-skill.py
+      - run: python3 scripts/check-leaks.py --skip-gitleaks
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  lints-and-examples:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uvx ruff format --config lints/ruff.toml --check scripts/
+      - run: uvx ruff check --config lints/ruff.toml scripts/
+      - run: uvx ty check --python-version ${{ matrix.python }} --error-on-warning scripts/
+      - run: uv run --python ${{ matrix.python }} python scripts/check-lints.py
+      - run: uv run --python ${{ matrix.python }} python scripts/check-examples.py --python ${{ matrix.python }} --with-mypy
+      - name: Check example packages
+        run: |
+          for pkg in examples/*; do
+            uvx ruff format --config lints/ruff.toml --check "$pkg" || exit 1
+            uvx ruff check --config lints/ruff.toml "$pkg" || exit 1
+            tmp_venv=$(mktemp -d)
+            uv venv --python ${{ matrix.python }} "$tmp_venv/venv" || exit 1
+            uv pip install --python "$tmp_venv/venv/bin/python" pytest -e "$pkg" || exit 1
+            uvx ty check --python "$tmp_venv/venv" --python-version ${{ matrix.python }} --error-on-warning "$pkg" || exit 1
+            "$tmp_venv/venv/bin/python" -X dev -m pytest -v "$pkg" || exit 1
+            rm -rf "$tmp_venv"
+          done

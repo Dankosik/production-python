@@ -1,0 +1,3 @@
+interface:
+  display_name: "Python HTTP API"
+  short_description: "ASGI/FastAPI auth precedence, strict validation, SSE, httpx"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Python Dependencies"
+  short_description: "pyproject.toml, uv.lock, stdlib-first, wheels, and toolchains"

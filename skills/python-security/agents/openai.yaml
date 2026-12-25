@@ -1,0 +1,3 @@
+interface:
+  display_name: "Python Security"
+  short_description: "Fail-closed auth, JWT, SSRF, safe deserialization, redaction"

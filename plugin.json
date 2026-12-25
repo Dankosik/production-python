@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "production-python",
+  "version": "0.1.0",
+  "description": "Python 3.12+ engineering skills for module design, runtime boundaries, concurrency, ASGI/HTTP, PostgreSQL, testing, diagnostics, and independent review.",
+  "license": "MIT OR Apache-2.0",
+  "homepage": "https://github.com/Dankosik/production-python",
+  "repository": "https://github.com/Dankosik/production-python",
+  "author": {
+    "name": "Production Python contributors"
+  },
+  "keywords": [
+    "python",
+    "asyncio",
+    "postgresql",
+    "fastapi",
+    "engineering",
+    "code-review",
+    "testing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Production Python",
+        "shortDescription": "Python engineering and review",
+        "longDescription": "Twelve skills for production Python 3.12+ services and libraries. Enforce runtime parsing at trust boundaries, immutable seams, structured asyncio concurrency, falsifiable pytest suites, and independent two-axis review.",
+        "developerName": "Production Python contributors",
+        "websiteURL": "https://github.com/Dankosik/production-python",
+        "supportURL": "https://github.com/Dankosik/production-python/issues",
+        "privacyPolicyURL": "https://github.com/Dankosik/production-python/blob/main/PRIVACY.md",
+        "category": "Developer Tools",
+        "defaultPrompt": [
+          "Implement a Python change and verify the caller contract.",
+          "Review this Python service for runtime boundaries and ownership.",
+          "Explain why this asyncio worker leaks tasks or stalls on cancellation."
+        ],
+        "brandColor": "#2B5B84",
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      }
+    }
+  }
+}

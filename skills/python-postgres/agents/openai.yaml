@@ -1,0 +1,3 @@
+interface:
+  display_name: "Python Postgres"
+  short_description: "psycopg, asyncpg, SQLAlchemy 2.0, RLS, PgBouncer, Alembic"

@@ -1,0 +1,20 @@
+{
+  "name": "production-python",
+  "version": "0.1.0",
+  "description": "Python 3.12+ engineering skills for module design, runtime boundaries, concurrency, ASGI/HTTP, PostgreSQL, testing, diagnostics, and independent review.",
+  "license": "MIT OR Apache-2.0",
+  "homepage": "https://github.com/Dankosik/production-python",
+  "repository": "https://github.com/Dankosik/production-python",
+  "author": {
+    "name": "Production Python contributors"
+  },
+  "keywords": [
+    "python",
+    "asyncio",
+    "postgresql",
+    "fastapi",
+    "engineering",
+    "code-review",
+    "testing"
+  ]
+}

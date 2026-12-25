@@ -1,0 +1,6 @@
+# Diagnostics & secret redaction
+
+- **Wrap secrets with redacted `__repr__` and `__str__`.** Use a dedicated wrapper type (or Pydantic `SecretStr`) so credentials, tokens, and PII stay redacted in container `repr()`, tracebacks, local-frame captures (`pytest --showlocals`, Sentry), and `structlog`/`logging` output. `@dataclass` `field(repr=False)` hides the field only in container `repr()`—once extracted into a local `str`, frame captures still expose it.
+- **Audit all Python leak channels:** trace a synthetic secret canary through exception messages, `__cause__` and **`__context__`** (which persists even after `raise ... from None`), `ExceptionGroup`, FastAPI/Pydantic `422` validation `input` echoes, structured log processors, and JSON serialization.
+- **Avoid eager log formatting before redaction.** Pass structured key-value fields (`structlog` processors or `logging` with an explicit allowlist of safe fields) rather than `logger.info(f"payload={raw}")` that bakes secrets into strings before filters run.
+- **Verify both sides in tests** with **verified test events** (call the Skill tool with `python-testing`): confirm the synthetic secret canary is absent from logs, errors, and HTTP responses, and confirm every required allowlisted diagnostic field is actually emitted.

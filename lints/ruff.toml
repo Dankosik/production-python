@@ -1,0 +1,50 @@
+# Production Python Ruff configuration (Python 3.12+, async-runtime & security floor).
+# Copy into your repository as `ruff.toml` (or merge under `[tool.ruff]` in `pyproject.toml`).
+#
+# For synchronous CLIs or batch scripts, remove the `requests` entry under
+# `[lint.flake8-tidy-imports.banned-api]` and the `ASYNC` rule family if unused.
+
+target-version = "py312"
+line-length = 100
+
+[format]
+quote-style = "double"
+indent-style = "space"
+
+[lint]
+select = [
+    "E",      # pycodestyle errors
+    "F",      # pyflakes
+    "I",      # isort
+    "UP",     # pyupgrade (modern Python 3.12+ syntax)
+    "B",      # flake8-bugbear (mutable defaults, exception & loop traps)
+    "BLE",    # flake8-blind-except
+    "S",      # flake8-bandit (security & production assert S101)
+    "ASYNC",  # flake8-async (blocking calls in async def, cancel traps)
+    "DTZ",    # flake8-datetimez (require timezone-aware datetimes)
+    "FBT",    # flake8-boolean-trap (require keyword-only bool parameters)
+    "TRY",    # tryceratops (exception hygiene)
+    "PTH",    # flake8-use-pathlib
+    "SIM",    # flake8-simplify
+    "PERF",   # perflint
+    "RUF",    # Ruff-native rules (RUF006 dangling task, RUF012 mutable class default)
+    "TID251", # banned API imports
+]
+ignore = [
+    "E501",   # formatter owns line wrapping
+    "S603",   # fires unconditionally on safe list-arg subprocess calls; S602/S605/S607 stay enforced
+    "TRY003", # allow clear inline exception messages without boilerplate subclasses
+]
+
+[lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106", "FBT"]
+"**/test_*.py" = ["S101", "S105", "S106", "FBT"]
+
+[lint.flake8-tidy-imports.banned-api]
+"pickle".msg = "pickle executes arbitrary code on untrusted input; use JSON, Pydantic, or msgspec"
+"shelve".msg = "shelve uses pickle internally; use SQLite or typed serialization"
+"marshal".msg = "marshal is an internal CPython format; use JSON or typed serialization"
+"yaml.load".msg = "use yaml.safe_load to prevent arbitrary code execution"
+"datetime.datetime.utcnow".msg = "returns naive UTC datetime; use datetime.datetime.now(datetime.UTC)"
+"asyncio.get_event_loop".msg = "deprecated implicit loop lookup; use asyncio.get_running_loop()"
+"requests".msg = "blocking HTTP client stalls async event loops; use httpx.AsyncClient or aiohttp (remove this ban in sync-only CLIs)"

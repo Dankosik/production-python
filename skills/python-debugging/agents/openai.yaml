@@ -1,0 +1,3 @@
+interface:
+  display_name: "Python Debugging"
+  short_description: "Gated 6-phase Python root-cause diagnostics and runtime probes"

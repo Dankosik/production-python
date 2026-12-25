@@ -1,0 +1,9 @@
+# Rolling DDL & Alembic migrations
+
+Preserve applied revision history and linear/monotonic migration order. Expand before switching writes, backfill in bounded resumable batches, prove old and new readers/writers against the schema, and delay destructive contraction until the last rollback-safe release is retired.
+
+- **Never ship `alembic revision --autogenerate` blindly.** Inspect every generated operation for `ACCESS EXCLUSIVE` locks, table rewrites, dropped indexes, and column renames (`autogenerate` often emits `drop_column` + `add_column`).
+- **Session-affine runner & lock bounds:** run Alembic over a direct or session-affine connection (not PgBouncer `TRANSACTION` pooling) so advisory/migration locks work reliably. Set explicit `lock_timeout` and `statement_timeout` before DDL statements.
+- **Constraints & concurrent indexes:** add `CHECK`, foreign-key, and (on PostgreSQL 18+) `NOT NULL` constraints as `NOT VALID`, then `VALIDATE CONSTRAINT` in a separate transaction. Run `CREATE INDEX CONCURRENTLY` / `DROP INDEX CONCURRENTLY` inside `with op.get_context().autocommit_block():` outside a transaction block. After a failed concurrent build, inspect `pg_index.indisvalid` and drop the invalid index before retrying—`IF NOT EXISTS` alone silently preserves an invalid index.
+- **`server_default` vs Python `default=`:** SQLAlchemy's `default=` executes only in Python; database-level defaults and non-nullable expand columns need `server_default=...` so `N-1` writers and direct SQL remain valid.
+- **Row-level security & grants:** enable and `FORCE ROW LEVEL SECURITY` on tenant tables, exercise real policies with a non-bypass application role, use `security_invoker` views (PostgreSQL 15+), keep tenant rows out of shared materialized views, and revoke `UPDATE`/`DELETE`/`TRUNCATE` on append-only ledgers.
